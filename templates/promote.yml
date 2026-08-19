@@ -1,0 +1,122 @@
+parameters:
+- name: artifactName
+  type: string
+  default: drop
+
+stages:
+
+# ==========================================================
+# DEV
+# ==========================================================
+
+- stage: DEV
+  displayName: Deploy DEV
+  dependsOn: Build
+
+  jobs:
+
+  - deployment: DeployDEV
+    displayName: Deploy to DEV
+
+    environment: dev
+
+    pool:
+      vmImage: ubuntu-latest
+
+    strategy:
+      runOnce:
+        deploy:
+
+          steps:
+
+          - download: current
+            artifact: ${{ parameters.artifactName }}
+
+          - bash: |
+              echo "================================"
+              echo "Deploying artifact to DEV"
+              echo "================================"
+
+              ls -la $(Pipeline.Workspace)/${{ parameters.artifactName }}
+
+              echo "DEV deployment successful."
+
+            displayName: Deploy DEV
+
+
+# ==========================================================
+# UAT
+# ==========================================================
+
+- stage: UAT
+  displayName: Deploy UAT
+  dependsOn: DEV
+
+  jobs:
+
+  - deployment: DeployUAT
+    displayName: Deploy to UAT
+
+    environment: uat
+
+    pool:
+      vmImage: ubuntu-latest
+
+    strategy:
+      runOnce:
+        deploy:
+
+          steps:
+
+          - download: current
+            artifact: ${{ parameters.artifactName }}
+
+          - bash: |
+              echo "================================"
+              echo "Deploying artifact to UAT"
+              echo "================================"
+
+              ls -la $(Pipeline.Workspace)/${{ parameters.artifactName }}
+
+              echo "UAT deployment successful."
+
+            displayName: Deploy UAT
+
+
+# ==========================================================
+# PROD
+# ==========================================================
+
+- stage: PROD
+  displayName: Deploy PROD
+  dependsOn: UAT
+
+  jobs:
+
+  - deployment: DeployPROD
+    displayName: Deploy to PROD
+
+    environment: prod
+
+    pool:
+      vmImage: ubuntu-latest
+
+    strategy:
+      runOnce:
+        deploy:
+
+          steps:
+
+          - download: current
+            artifact: ${{ parameters.artifactName }}
+
+          - bash: |
+              echo "================================"
+              echo "Deploying artifact to PROD"
+              echo "================================"
+
+              ls -la $(Pipeline.Workspace)/${{ parameters.artifactName }}
+
+              echo "PROD deployment successful."
+
+            displayName: Deploy PROD

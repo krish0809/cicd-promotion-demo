@@ -1,0 +1,17 @@
+trigger:
+- main
+
+name: $(Date:yyyyMMdd).$(Rev:r)
+
+variables:
+  artifactName: drop
+
+stages:
+
+- template: templates/ci.yml
+  parameters:
+    artifactName: $(artifactName)
+
+- template: templates/promote.yml
+  parameters:
+    artifactName: $(artifactName)
